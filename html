@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konverter Nominal Negatif</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 25px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #333;
+            font-size: 20px;
+            text-align: center;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+            resize: vertical;
+            font-family: monospace;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-generate {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-generate:hover {
+            background-color: #0056b3;
+        }
+        .btn-copy {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-copy:hover {
+            background-color: #1e7e34;
+        }
+        .btn-clear {
+            background-color: #dc3545;
+            color: white;
+            flex: 0.4;
+        }
+        .btn-clear:hover {
+            background-color: #bd2130;
+        }
+        .status {
+            text-align: center;
+            font-size: 13px;
+            color: #28a745;
+            height: 18px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Konverter Nominal Negatif</h2>
+    
+    <label for="inputText">Paste Nominal di Sini (contoh: 200,000 150,000 800,000):</label>
+    <textarea id="inputText" placeholder="Paste angka dipisah spasi atau baris baru..."></textarea>
+
+    <div class="btn-group">
+        <button class="btn-generate" onclick="generateNegatif()">Generate</button>
+        <button class="btn-clear" onclick="bersihkan()">Reset</button>
+    </div>
+
+    <label for="outputText">Hasil:</label>
+    <textarea id="outputText" readonly placeholder="Hasil akan muncul di sini..."></textarea>
+
+    <div class="btn-group">
+        <button class="btn-copy" onclick="salinHasil()">Copy Hasil</button>
+    </div>
+    <div id="statusMsg" class="status"></div>
+</div>
+
+<script>
+    function generateNegatif() {
+        const input = document.getElementById('inputText').value;
+        
+        // Mencocokkan semua blok angka yang mungkin mengandung koma atau titik pemisah ribuan
+        // Lalu menghapus koma/titik dan menambahkan tanda minus di depannya
+        const hasil = input.replace(/[\d,.]+/g, function(match) {
+            // Hapus semua koma dan titik
+            const angkaBersih = match.replace(/[,.]/g, '');
+            
+            // Pastikan hasil pembersihan benar-benar angka
+            if (angkaBersih.length > 0 && !isNaN(angkaBersih)) {
+                return '-' + angkaBersih;
+            }
+            return match;
+        });
+
+        document.getElementById('outputText').value = hasil;
+        document.getElementById('statusMsg').textContent = '';
+    }
+
+    function salinHasil() {
+        const output = document.getElementById('outputText');
+        if (!output.value) return;
+
+        output.select();
+        output.setSelectionRange(0, 99999); // Untuk perangkat mobile
+        navigator.clipboard.writeText(output.value).then(() => {
+            document.getElementById('statusMsg').textContent = 'Berhasil disalin ke clipboard!';
+            setTimeout(() => {
+                document.getElementById('statusMsg').textContent = '';
+            }, 2500);
+        });
+    }
+
+    function bersihkan() {
+        document.getElementById('inputText').value = '';
+        document.getElementById('outputText').value = '';
+        document.getElementById('statusMsg').textContent = '';
+    }
+</script>
+
+</body>
+</html>
